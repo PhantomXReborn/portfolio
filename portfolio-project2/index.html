@@ -57,10 +57,10 @@
         <i class="fas fa-file-alt" aria-hidden="true"></i> resume demo
       </div>
       <p class="section-intro">
-        Below is a live running demo of my resume, rendered directly inside the portfolio page. 
+        Below is a live running demo of my resume, rendered directly inside the portfolio page.
         You can also <a href="resume/resume.html" target="_blank">open it in a new tab</a>.
       </p>
-      
+
       <div class="demo-window">
         <div class="demo-window-header">
           <div class="demo-dots">
@@ -76,12 +76,138 @@
       </div>
     </section>
 
+    <!-- ============================================================
+         HOSPITAL TRIAGE APP — Assignment #3 case study (PD3)
+         ============================================================ -->
+    <section id="triage-app" style="margin-top: 4rem;">
+      <div class="section-title">
+        <i class="fas fa-hospital" aria-hidden="true"></i> hospital triage app — assignment #3
+      </div>
+      <p class="section-intro">
+        A full-stack ER triage system built for <strong>Assignment #3</strong>. Triage staff register
+        patients, assign acuity and doctors, and manage the queue, while patients sign in with their
+        name and a 3-letter intake code to see a live wait estimate. The estimate is computed from
+        <strong>two dimensions</strong>: time already waited, plus a penalty per higher-severity patient
+        still ahead in the queue.
+      </p>
+
+      <div class="demo-window">
+        <div class="demo-window-header">
+          <div class="demo-dots">
+            <div class="demo-dot red"></div>
+            <div class="demo-dot yellow"></div>
+            <div class="demo-dot green"></div>
+          </div>
+          <div class="demo-window-title">localhost:3000 — Triage App Live Demo</div>
+        </div>
+        <div class="demo-content" style="height: 850px;">
+          <!--
+            Points to the running Express backend.
+            Start it first:  npm run seed && npm start
+          -->
+          <iframe src="http://localhost:3000" title="Hospital Triage App Demo"></iframe>
+        </div>
+      </div>
+
+      <div class="doc-grid">
+        <article class="resume-card">
+          <h3><i class="fas fa-sitemap" aria-hidden="true"></i> architecture</h3>
+          <p class="doc-desc">
+            Classic three-tier separation: a static HTML/CSS/JS client, an Express REST API, and a
+            relational SQLite database. The browser holds no game or triage rules — all state and
+            wait-time math live on the server.
+          </p>
+          <ul class="doc-list-plain">
+            <li><strong>Client:</strong> <code>index.html</code>, <code>admin.html</code>, <code>patient.html</code> + <code>js/</code> modules.</li>
+            <li><strong>Server:</strong> <code>server.js</code> — Express routes, transaction-wrapped inserts.</li>
+            <li><strong>Data:</strong> <code>schema.sql</code>, <code>seed.sql</code> → <code>triage.db</code> via <code>db.js</code>.</li>
+          </ul>
+        </article>
+
+        <article class="resume-card">
+          <h3><i class="fas fa-layer-group" aria-hidden="true"></i> key technologies</h3>
+          <div class="project-langs">
+            <span class="lang-tag">Node.js</span><span class="lang-tag">Express.js</span>
+            <span class="lang-tag">SQLite</span><span class="lang-tag">better-sqlite3</span>
+            <span class="lang-tag">REST</span><span class="lang-tag">Fetch API</span>
+            <span class="lang-tag">async/await</span><span class="lang-tag">JSON</span>
+            <span class="lang-tag">DDL / DML</span><span class="lang-tag">ERD</span>
+            <span class="lang-tag">CSS Grid</span><span class="lang-tag">Responsive Design</span>
+          </div>
+        </article>
+
+        <article class="resume-card" style="grid-column: 1 / -1;">
+          <h3><i class="fas fa-database" aria-hidden="true"></i> data schema (ERD)</h3>
+          <p class="doc-desc">
+            The schema mirrors the team ERD. <code>TriageAssessment</code> is modeled as an associative
+            entity resolving the many-to-many relationship between <code>Patient</code> and
+            <code>Priority</code>, carrying its own vitals, timestamp, and notes. Outcomes
+            (<code>Treatment</code>, <code>Prescription</code>) link back through the assessment.
+          </p>
+          <table class="api-table">
+            <thead>
+              <tr><th scope="col">Entity</th><th scope="col">Role</th><th scope="col">Key Columns</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Patient</code></td><td>Central record</td><td>patient_id, patient_code, status, arrival_time</td></tr>
+              <tr><td><code>Priority</code></td><td>Acuity lookup</td><td>level (VARCHAR), label, target_wait_minutes</td></tr>
+              <tr><td><code>Doctor</code></td><td>Performer</td><td>doctor_id, specialty, license_number</td></tr>
+              <tr><td><code>Room</code></td><td>Location</td><td>room_id, room_type, is_occupied</td></tr>
+              <tr><td><code>TriageAssessment</code></td><td>Associative entity</td><td>assessment_id, FK patient/priority/doctor/room, vitals</td></tr>
+              <tr><td><code>Treatment</code></td><td>Outcome</td><td>treatment_id, FK assessment_id, start/end, cost</td></tr>
+              <tr><td><code>Prescription</code></td><td>Outcome</td><td>prescription_id, FK assessment_id, dosage, duration_day</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="resume-card" style="grid-column: 1 / -1;">
+          <h3><i class="fas fa-plug" aria-hidden="true"></i> rest api endpoints</h3>
+          <p class="doc-desc">
+            All triage logic is server-authoritative. Inserts that create a patient plus their first
+            assessment are wrapped in a single <code>better-sqlite3</code> transaction so a failure
+            never leaves orphaned rows.
+          </p>
+          <table class="api-table">
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>POST</code></td><td><code>/api/patient/login</code></td><td>Authenticate by name + 3-letter code</td></tr>
+              <tr><td><code>GET</code></td><td><code>/api/patient/:id/wait</code></td><td>Poll status + estimated wait</td></tr>
+              <tr><td><code>GET</code></td><td><code>/api/admin/queue</code></td><td>Full queue, sorted by acuity then arrival</td></tr>
+              <tr><td><code>GET</code></td><td><code>/api/admin/priorities</code></td><td>Acuity levels (numeric order)</td></tr>
+              <tr><td><code>GET</code></td><td><code>/api/admin/doctors</code></td><td>Doctor lookup</td></tr>
+              <tr><td><code>GET</code></td><td><code>/api/admin/rooms</code></td><td>Room lookup + occupancy</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/admin/patients</code></td><td>Register patient + first assessment (transaction)</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/admin/patients/:id/priority</code></td><td>Re-triage — append new assessment</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/admin/patients/:id/status</code></td><td>WAITING → IN_TREATMENT → DISCHARGED</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/admin/treatments</code></td><td>Record a treatment against an assessment</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/admin/prescriptions</code></td><td>Record a prescription against an assessment</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="resume-card" style="grid-column: 1 / -1;">
+          <h3><i class="fas fa-star" aria-hidden="true"></i> highlights &amp; challenges</h3>
+          <ul class="doc-list-plain">
+            <li><strong>Two-dimension wait estimate</strong> — combines elapsed time since arrival with a per-patient penalty for every higher-severity patient still ahead, so estimates drop automatically as the queue drains.</li>
+            <li><strong>Server-authoritative triage</strong> — sorting, wait math, and status transitions are enforced in SQL and route handlers, never trusted to the client.</li>
+            <li><strong>Transactional integrity</strong> — patient + initial assessment + room occupancy flip run inside one SQLite transaction.</li>
+            <li><strong>Append-only assessments</strong> — re-triage inserts a new <code>TriageAssessment</code> row instead of overwriting, preserving full patient history.</li>
+            <li><strong>Async UX</strong> — both dashboards poll every 15 seconds via the Fetch API, giving near-real-time updates without a page reload.</li>
+            <li><strong>Graceful constraint handling</strong> — duplicate patient registrations return a clean <code>409</code> instead of crashing the server.</li>
+            <li><strong>Responsive + accessible</strong> — semantic HTML, labelled forms, visible focus states, and a mobile-friendly admin table.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
     <section id="learning" style="margin-top: 4rem;">
       <div class="section-title">
         <i class="fas fa-graduation-cap" aria-hidden="true"></i> technologies & best practices
       </div>
       <p class="section-intro">
-        Not every technology below was used in the Yatzy game, but each was explored through the course.
+        Not every technology below was used in the Yatzy game or the Triage App, but each was explored through the course.
       </p>
       <div class="doc-grid">
         <article class="resume-card">
@@ -94,11 +220,19 @@
         </article>
         <article class="resume-card">
           <h3><i class="fas fa-network-wired" aria-hidden="true"></i> protocols & apis</h3>
-          <div class="project-langs"><span class="lang-tag">REST</span><span class="lang-tag">HTTP</span><span class="lang-tag">JSON</span><span class="lang-tag">Fetch API</span><span class="lang-tag">CORS</span></div>
+          <div class="project-langs"><span class="lang-tag">REST</span><span class="lang-tag">HTTP</span><span class="lang-tag">JSON</span><span class="lang-tag">Fetch API</span><span class="lang-tag">CORS</span><span class="lang-tag">Postman</span></div>
+        </article>
+        <article class="resume-card">
+          <h3><i class="fas fa-database" aria-hidden="true"></i> data &amp; persistence</h3>
+          <div class="project-langs"><span class="lang-tag">SQLite</span><span class="lang-tag">MySQL</span><span class="lang-tag">PostgreSQL</span><span class="lang-tag">DDL / DML</span><span class="lang-tag">ACID</span><span class="lang-tag">Transactions</span><span class="lang-tag">ERD</span><span class="lang-tag">ORM concepts</span><span class="lang-tag">MongoDB</span></div>
         </article>
         <article class="resume-card">
           <h3><i class="fas fa-universal-access" aria-hidden="true"></i> standards & a11y</h3>
           <div class="project-langs"><span class="lang-tag">WCAG 2.1</span><span class="lang-tag">ARIA roles</span><span class="lang-tag">Focus management</span><span class="lang-tag">Responsive design</span></div>
+        </article>
+        <article class="resume-card">
+          <h3><i class="fas fa-bolt" aria-hidden="true"></i> async &amp; ajax</h3>
+          <div class="project-langs"><span class="lang-tag">AJAX</span><span class="lang-tag">async/await</span><span class="lang-tag">Promises</span><span class="lang-tag">Polling</span><span class="lang-tag">Error handling</span></div>
         </article>
       </div>
     </section>
