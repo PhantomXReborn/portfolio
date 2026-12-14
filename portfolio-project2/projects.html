@@ -28,6 +28,7 @@
       <ul class="nav-links" id="navLinks">
         <li><a href="index.html">// home</a></li>
         <li><a href="projects.html" class="active">// projects & yatzy</a></li>
+        <li><a href="index.html#triage-app">// triage app</a></li>
         <li><a href="index.html#learning">// learning</a></li>
         <li><a href="index.html#resume-demo">// resume</a></li>
       </ul>
@@ -41,11 +42,11 @@
         <i class="fas fa-dice" aria-hidden="true"></i> Yatzy Game — Live Demo
       </div>
       <p class="section-intro">
-        The Yatzy game was built in two stages: <strong>Assignment #1</strong> as a client-side app (Lab 07), 
+        The Yatzy game was built in two stages: <strong>Assignment #1</strong> as a client-side app (Lab 07),
         then refactored in <strong>Assignment #2</strong> into a full-stack application with a Node.js + Express backend.
         The live demo below is the <strong>Assignment 2 (Server-Side)</strong> version.
       </p>
-      
+
       <div class="demo-window">
         <div class="demo-window-header">
           <div class="demo-dots">
@@ -56,11 +57,12 @@
           <div class="demo-window-title">yatzy.html — Assignment 2 Server Demo</div>
         </div>
         <div class="demo-content" style="height: 850px;">
-          <!-- 
-            This points to your running Node.js backend on port 3000. 
-            Make sure you have `node index.js` running in a separate terminal!
+          <!--
+            This points to your running Node.js backend on port 3001.
+            Make sure you have `node server.js` running in a separate terminal!
           -->
-          <iframe src="http://localhost:3000" title="Yatzy Game Demo"></iframe>        </div>
+          <iframe src="http://localhost:3001" title="Yatzy Game Demo"></iframe>
+        </div>
       </div>
     </section>
 
@@ -68,13 +70,13 @@
       <div class="section-title">
         <i class="fas fa-book"></i> Technical Documentation
       </div>
-      
+
       <div class="doc-grid">
         <article class="resume-card">
           <h3><i class="fas fa-sitemap" aria-hidden="true"></i> architecture evolution</h3>
           <p class="doc-desc">
-            Assignment #1 utilized a pure MVC approach where the browser handled all state. 
-            Assignment #2 decoupled the frontend from the backend. The client is now a "dumb terminal" 
+            Assignment #1 utilized a pure MVC approach where the browser handled all state.
+            Assignment #2 decoupled the frontend from the backend. The client is now a "dumb terminal"
             that only renders UI, while all rules and state live on the server.
           </p>
           <ul class="doc-list-plain">
